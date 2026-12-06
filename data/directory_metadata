@@ -1,0 +1,28 @@
+Data Folder Metadata
+
+This folder holds the data used by the code in this repository.
+It contains 3 files:
+
+1. covid_dataset.csv
+   - Type: CSV (comma-separated values) data file
+   - Description: COVID-19 case-level data. Each row is one person, with
+     their age group (age_group), vaccination status (vaccine_status),
+     and outcome (outcome, e.g., "death"). Used in code/Assignment_4.1.qmd
+     to calculate and plot mortality rates by age group and vaccine status.
+   - Source: [where the data came from, e.g., provided by STAT 184]
+   - Note: This file is listed in .gitignore, so it is stored locally only
+     and is NOT uploaded to GitHub. To run the code, place a copy of
+     covid_dataset.csv in this data folder.
+
+2. .gitkeep
+   - Type: empty placeholder file
+   - Description: Lets GitHub track this folder even when it has no other
+     tracked files.
+
+3. directory_metadata.txt
+   - Type: text file
+   - Description: This file. Describes the contents and purpose of the
+     data folder.
+
+Purpose: The data folder keeps all data files separate from the code
+(stored in the code folder), so the project stays organized.
