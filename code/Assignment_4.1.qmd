@@ -1,0 +1,208 @@
+---
+title: "Assignment 4.1"
+author:
+  - "Julianna"
+  - "Kyle"
+date: "November 18, 2026"
+format:
+  pdf:
+    toc: true
+    fig-pos: "H"
+execute:
+  echo: false
+  warning: false
+  message: false
+editor: visual
+bibliography: references.bib
+---
+
+# Introduction
+
+![COVID-19 vaccine](covid_vaccine.jpg){fig-alt="A healthcare worker preparing a dose of COVID-19 vaccine." width="60%"}
+
+- **The question:** It is 2021, and the FDA wants to know whether the COVID vaccine reduces mortality from infection.
+
+- **What the data is:** one row per COVID infection.
+
+- **The three variables:**
+
+  - age_group (under 50, 50+)
+
+  - vaccine_status (vaccinated, unvaccinated)
+
+  - outcome (death, survived)
+
+## Load the Packages
+
+```{r}
+#| label: load_packages 
+
+#load packages
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(kableExtra)
+library(knitr)
+
+
+```
+
+## Load in Data
+
+```{r}
+#| label: read_data
+
+#load the data
+data <- read.csv("./covid_dataset.csv")
+
+```
+
+- The dataset contains `r nrow(data)` COVID infections, with an overall mortality rate of `r round(mean(data$outcome == "death") * 100, 2)`%.
+
+# Exploratory Data Analysis and Data Visualizations
+
+```{r}
+#| label: exploratory_data_analysis
+#| echo: false
+
+#get summary info or each column from dataset
+head(data)
+summary(data)
+```
+
+## Mortality Rate by Vaccination Status
+
+```{r}
+#| label: mortality_rate_per_vaccine
+#| echo: true
+
+# Calculate the mortality rates by vaccine_status
+table(data$vaccine_status, data$outcome)
+
+mortality_rates_vaccine <- data %>%
+  group_by(vaccine_status) %>% # Group by vaccine status, create two rows 
+  summarize(
+    Total = n(), # Total number of vaccinated and unvaccinated individuals
+    Deaths = sum(outcome == "death"), # Total deaths
+    `Mortality Rate` = Deaths / Total # Calculate mortality rate
+  ) %>%
+  kable(
+    col.names = c("Vaccine Status", "Sample Size", "Deaths", "Mortality Rate") #Create column titles per variable
+  ) %>%
+  kable_classic()
+
+mortality_rates_vaccine
+
+
+```
+
+*Key Takeaway*: Overall, vaccinated people had a *higher* mortality rate (0.41% vs. 0.17%).
+
+# Count people in each age group / vaccine status combination
+
+## Mortality Rate by Age Group
+
+```{r}
+#| label: mortality_rate_by_age_group
+#| echo: false
+
+#mortality rate by age_group
+mortality_rate_age <- data %>%
+  select(age_group, outcome) %>% # Select 2 column names
+  group_by(age_group) %>% # Group by age group, under 50 and over 50
+  summarize(
+    Total = n(), # Total number of individuals per age group
+    Deaths = sum(outcome == "death"), # Total num deaths per age group
+    mortality_Rate = Deaths / Total # Mortality rate
+  ) %>%
+  kable(
+    col.names = c("Age Group", "Sample Size", "Deaths", "Mortality Rate") # Column names per variable
+  ) %>%
+  kable_classic()
+
+mortality_rate_age
+
+
+```
+
+*Key Takeaway:* The mortality rate for the 50+ age group is significantly higher those who are under 50. (2.16% vs. 0.029%)
+
+## Study Population by Age and Vaccination Status
+
+```{r}
+#| label: fig-population
+#| fig-cap: "Study population by age group and vaccine status"
+#| fig-alt: "Side-by-side bar chart showing the number of vaccinated and unvaccinated people in each age group. In the under-50 group, unvaccinated people outnumber vaccinated people. In the 50+ group, vaccinated people far outnumber unvaccinated people."
+#| fig-width: 6
+#| fig-height: 4
+
+#Applications by vaccine_status, age_group
+applications_vaccine_status_age <- data %>%
+  select(age_group, vaccine_status) %>% # Select two columns
+  group_by(age_group, vaccine_status) %>% # Make 2 distrinct rows, below 50 and over 50
+  summarize(
+    Total = n()
+  )
+ggplot(applications_vaccine_status_age, aes(x = age_group, y = Total, fill = vaccine_status)) +
+  geom_bar(stat = "identity", position = "dodge") + # Create axis titles and colors for bars
+  labs(title = "Study Population by Age and Vaccine Status", # Bar chart title
+       x = "Age Group", 
+       y = "Frequency",
+       fill = "Vaccine Status") +
+  theme_minimal()
+
+```
+
+*Key Takeaway*: Most vaccinated people are over 50 and most unvaccinated people are under 50.
+
+*Alt Text*: As shown in \@fig-population, most vaccinated people in the study are 50+.
+
+## Mortality Rates by Age and Vaccination Status
+
+```{r}
+#| label: fig-mortality-age-vaccine
+#| fig-cap: "Mortality rate by age group and vaccine status"
+#| fig-alt: "Side-by-side bar chart comparing COVID mortality rates for vaccinated and unvaccinated people in each age group. In both age groups, vaccinated people have a lower mortality rate. The gap is largest in the 50+ group, where about 6% of unvaccinated people died compared to under 2% of vaccinated people."
+#| fig-width: 6
+#| fig-height: 4
+
+#See mortality rates broken down by vaccine_status and age_group
+mortality_rates_vaccine_status_age <- data %>%
+  group_by(age_group, vaccine_status) %>% # Select 2 columns
+  summarize(
+    Total = n(), # Total num people per age group
+    Deaths = sum(outcome == "death"), # Total num deaths
+    mortality_Rate = Deaths / Total # Calculate Mortality rate
+  )
+
+head(mortality_rates_vaccine_status_age)
+
+ggplot(mortality_rates_vaccine_status_age, aes(x = age_group, y = mortality_Rate, fill = vaccine_status)) + # Name axes and control fill color per bar
+  geom_bar(stat = "identity", position = "dodge") +
+  labs(title = "Mortality Rates by Age and Vaccine Status", 
+       x = "Age Group", 
+       y = "Mortality Rate",
+       fill = "Vaccine Status"
+  ) +
+  theme_minimal()
+
+```
+
+*Key Takeaway*: The mortality rate is highest for the 50+ age group who are unvaccinated.
+
+# Conclusion
+
+- After analysis, the vaccine is associated with **lower mortality** once you compare people of the same age. Age is a confounder, because the vaccinated group is older. The situation we see is called *Simpson's paradox*. More information about this reverse trend term can be found here: <https://en.wikipedia.org/wiki/Simpson%27s_paradox>
+
+# References {.unnumbered}
+Anthony L. Komaroff. (2021). *Answering your questions about the COVID-19 vaccine* \[Photograph\]. Wikimedia Commons. <https://https://www.harvardhealth.org/diseases-and-conditions/answering-your-questions-about-the-covid-19-vaccine>
+:::
+
+# Code Appendix
+
+```{r}
+#| label: code-appendix
+#| ref.label: !expr knitr::all_labels()
+#| echo: true
+#| eval: false
+```
