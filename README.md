@@ -56,4 +56,4 @@ files local with `.gitignore`, document folders with metadata, and use
 commit messages to track changes. I'll use this workflow for my final project.
 
 ## Contact
-Julianna Vo – [yourPSUid@psu.edu](mailto:yourPSUid@psu.edu)
+Julianna Vo – [yourPSUid@psu.edu](mailto:jhv5097@psu.edu)
